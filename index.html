@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kornea Profil Gezgini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;750&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* VOICE: sakin, klinik, öğretici; bir öğrencinin ilk kez açıp kullanabileceği ölçüm aracı
+   IDEA: topografi cihazının çıktı sayfası: profil, sayı tablosu, kısa açıklama
+   PICTURE: seçilen gözün 7 noktalı kornea profili ve eğim çubukları, sayfanın başında
+   COLOUR: beyaz zemin, derin camgöbeği mürekkep, topografi haritalarındaki sıcak turuncu (yükselen bölge) vurgu
+   TYPE: Public Sans arayüz ve metin, Source Serif 4 başlıklar; LAYOUT: tek sütun bantlar, 1100px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1517);--panel:light-dark(#f1f6f7,#132226);--ink:light-dark(#12282d,#e4eef0);
+--mute:light-dark(#50666b,#9db3b8);--line:light-dark(#d3e0e2,#26393d);--teal:light-dark(#0f6f7c,#4fc3d0);
+--warm:light-dark(#d4561e,#ff8a50);--cool:light-dark(#2f5fb3,#7fa8f0);--ok:light-dark(#2d7d46,#6fd08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.6vw,28px)}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:14px}
+select,input,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute)}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}.fig{position:relative;min-height:330px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 8px}.ctrl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:15px}.kv b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(28px,4vw,40px);font-weight:750;color:var(--warm);line-height:1}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Kornea Profil Gezgini</h1>
+<p class="mute" style="max-width:68ch;margin:0">Keratokonuslu 77 gözün açık topografi verisini (Luguzis ve Līduma, 2020) dizi olarak inceleyin. Bir göz ve bir çap seçtiğinizde sayfa yükseklikleri, eğimleri (birinci farklar), ikinci farkları ve projedeki Teorem 2’nin her eğim için verdiği en büyük olası değeri hesaplar.</p>
+<div class="ctrl">
+<label>Göz<select id="eye"></select></label>
+<label>Çap<select id="dia">
+<option value="1">Tepe ekseni (sol → sağ, tepe tarafı)</option>
+<option value="2">45° çapraz</option>
+<option value="3">Dik eksen (aşağı → yukarı)</option>
+<option value="4">135° çapraz</option></select></label>
+<label><span>Gösterilecek gözler</span><select id="set"><option value="main">Her kişiden bir göz (44)</option><option value="all">Bütün gözler (77)</option></select></label>
+</div>
+<div class="grid">
+<div class="card"><div class="fig" id="pfig"><svg id="psvg" role="img" aria-label="Seçilen çapın kornea profili"></svg></div>
+<p class="small mute" style="margin:.4em 0 0">Noktalar ölçülen yükseklikler (µm). Alttaki çubuklar her adımın eğimini gösterir: turuncu yükselen, mavi alçalan adım. Kesikli çerçeveler Teorem 2’nin o adımda izin verdiği en büyük eğimi gösterir. Yükseklik “ideal” küreye göre ölçülmüştür: 0 çizgisinin üstü küreden yüksek, altı alçaktır.</p></div>
+<div class="card" id="info"></div>
+</div></div></header>
+
+<style>.tw{margin-top:8px}</style>
+<section class="band"><div class="wrap">
+<h2>Seçilen çapın sayıları</h2>
+<p class="mute" style="max-width:70ch">Her satır bir ölçüm noktasıdır. Eğim D, o noktadan sonraki noktaya geçerken yüksekliğin değişimidir (µm/mm). İkinci fark E, bir noktanın iki komşusuna göre ne kadar büküldüğünü gösterir (µm/mm²). Oran, ölçülen eğimin Teorem 2 sınırına bölümüdür; 1’e yaklaştıkça eğim, yükseklik farkı ve eğrilikle mümkün olan en büyük değere yaklaşır.</p>
+<div class="scroll tw"><table class="stack" id="tab"></table></div>
+<p class="small mute" id="sum"></p>
+</div></section>
+
+
+<style>
+.sl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;margin:10px 0 14px}.sl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=range]{min-height:44px;padding:0;border:0;accent-color:var(--teal);width:min(240px,70vw)}
+.chart{display:grid;grid-template-columns:7.5em repeat(4,minmax(0,1fr));gap:10px 12px;align-items:center}
+.chart canvas{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+.chart .lab{font-size:14px;color:var(--mute)}.chart .hd{font-size:13px;color:var(--mute);text-align:center}
+.chart .hd.on{color:var(--warm);font-weight:600}
+@media(max-width:600px){.chart{grid-template-columns:repeat(4,minmax(0,1fr))}.chart .lab{grid-column:1/-1;margin-top:6px}.chart .corner{display:none}}
+.note{border-left:3px solid var(--warm);padding:4px 0 4px 12px;max-width:72ch}
+</style>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Kornea modeli: eğim ışını saptırır, eğrilik gücü değiştirir</h2>
+<p class="mute" style="max-width:72ch;margin-top:0">Üstte seçilen göz ve çap, 7,8 mm yarıçaplı bir kornea kesitinin üzerine yerleştirilir. Işınlar soldan paralel gelir ve korneada kırılır. Sağlıklı bir yüzeyde hepsi odak noktasında buluşur. Tümseğin eğimi her ışını odaktan R × eğim kadar kaydırır (raporda Önerme 4). Yüzeyin rengi ikinci farktan hesaplanan yerel kırma gücü değişimini gösterir: turuncu bölge daha dik ve daha güçlü, mavi bölge daha yassı ve daha zayıftır.</p>
+<div class="sl"><label>Göz bebeği çapı: <b id="pupv">3,0 mm</b><input type="range" id="pup" min="2" max="6" step="0.5" value="3"></label>
+<label>Tümseği büyütme: <b id="kv">20 kat</b><input type="range" id="kex" min="1" max="60" step="1" value="20"></label></div>
+<div class="card"><div class="fig" id="cfig" style="min-height:360px"><svg id="csvg" role="img" aria-label="Kornea kesiti ve ışınlar"></svg></div>
+<p class="small mute" style="margin:.4em 0 0">Çizim ölçekli değildir: kornea kesiti milimetre, odak düzlemindeki kaymalar mikrometre ölçeğindedir ve tümsek görünür olsun diye büyütülmüştür. Kayma hesabı büyütmeden bağımsızdır. Gri kesikli çizgi tümseksiz ideal yüzeydir.</p></div>
+<div class="scroll" style="margin-top:14px"><table class="stack" id="ctab"></table></div><div class="scroll" style="margin-top:10px"><table class="stack" id="ctab2"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Bu göz bir E harfini nasıl görür?</h2>
+<p class="mute" style="max-width:72ch;margin-top:0">Göz doktorunun tablosundaki E harfleri dört boyutta gösterilir. Üst sıra tümseksiz bir yüzeyle, alt sıra seçilen gözün ölçülen yüzeyiyle hesaplanmıştır. Sayfa yüzeyi göz bebeğinin her noktasında eğimine göre ışın gönderir, ışınların nereye düştüğünü toplar ve harfi bu dağılımla bulanıklaştırır. Turuncu başlık, bu gözün ölçülen görme keskinliğine en yakın satırdır.</p>
+<div class="sl"><label>Düzeltme<select id="corr"><option value="f">Yalnızca odak ayarı</option><option value="g">Odak ve astigmatizma (gözlük)</option></select></label>
+<span class="small mute">Göz bebeği çapı yukarıdaki kaydırıcıdan değiştirilir.</span></div>
+<div class="chart" id="echart"></div>
+<div class="two" style="margin-top:18px"><div class="card"><p style="margin:0 0 6px;font-weight:600">Işınların düştüğü yerler</p><div class="fig" style="min-height:280px"><svg id="spsvg" role="img" aria-label="Nokta yayılım diyagramı"></svg></div>
+<p class="small mute" style="margin:.4em 0 0">Her nokta göz bebeğinden geçen bir ışındır; konumu ışının sapma açısıdır (yay dakikası, ′). Kesikli kare, ondalık 1,0 (20/20) satırındaki bir E harfinin boyutudur (5′).</p></div>
+<div class="card" id="einfo"></div></div>
+<p class="note small" style="margin-top:18px">Bu bir benzetimdir, hastanın gerçek görüşü değildir. Yalnızca ön yüzey ve geometrik optik kullanılır; arka yüzey, kırınım, gözyaşı tabakası ve beynin uyumu hesaba katılmaz. Yüzey, 25 noktaya uydurulan üçüncü dereceden bir polinomla tamamlanır. Yine de 44 gözde benzetilen bulanıklık ölçülen görme keskinliğiyle ilişkilidir (bütün gözler bölümünde “B” ölçüsünü seçin).</p>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Bütün gözler: şekil ölçüleri ve kontrast duyarlılığı</h2>
+<div class="ctrl"><label>Yatay eksendeki ölçü<select id="meas">
+<option value="H1">H1: en yüksek − en alçak nokta (µm)</option><option value="H2">H2: en büyük |yükseklik| (µm)</option>
+<option value="S1">S1: en büyük |eğim| (µm/mm)</option><option value="S2">S2: eğimlerin kök ortalama karesi (µm/mm)</option>
+<option value="S4">S4: merkez düşüşü (µm/mm)</option><option value="C" selected>C: en büyük |ikinci fark| (µm/mm²)</option><option value="B">B: benzetilen bulanıklık, 3 mm göz bebeği (′)</option></select></label></div>
+<div class="two"><div class="card"><div class="fig" id="sfig"><svg id="ssvg" role="img" aria-label="Ölçü ile kontrast duyarlılığı saçılım grafiği"></svg></div></div>
+<div class="card"><p style="margin-top:0">Spearman sıra korelasyonu</p><div class="big" id="rho"></div><p class="small mute" id="rhonote"></p>
+<p class="small">Renkler keratokonus evresini gösterir: <span style="color:var(--ok)">● evre I</span> · <span style="color:var(--teal)">● evre II</span> · <span style="color:var(--warm)">● evre III</span></p><p class="small mute">Seçili göz grafikte halkalı gösterilir. Bir noktaya dokunduğunuzda o göz seçilir. Korelasyon bir ilişkiyi gösterir, nedenselliği göstermez; ayrıca bu ölçüler birbiriyle güçlü biçimde ilişkilidir.</p></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Nasıl kullanılır?</h2>
+<ol style="max-width:72ch;padding-left:1.2em">
+<li><b>Göz seçin.</b> Liste kişi ve göz numarasını, keratokonus evresini ve tepenin konumunu gösterir. Varsayılan olarak her kişiden bir göz listelenir; aynı kişinin iki gözü bağımsız sayılmamalıdır.</li>
+<li><b>Çap seçin.</b> Her çap, merkezden geçen ve 1, 2, 3 mm’lerdeki noktaları birleştiren 7 noktalı bir dizidir. “Tepe ekseni”, merkezi keratokonus tepesinin bulunduğu yöne bağlar.</li>
+<li><b>Grafiği okuyun.</b> En uzun çubuk en dik adımdır. Çubuk kesikli çerçeveye ne kadar yakınsa, o adım yükseklik farkı ve eğriliğe göre o kadar diktir.</li>
+<li><b>Tabloyu kontrol edin.</b> Öğrenciler tablodaki D ve E değerlerini elle hesaplayıp sayfayla karşılaştırabilir: D = sonraki yükseklik − bu yükseklik, E = önceki − 2 × bu + sonraki.</li>
+<li><b>Kornea modeline bakın.</b> Işınların odak düzleminde nereye düştüğünü ve yüzeyin hangi bölgesinin daha güçlü kırdığını görün. Göz bebeği kaydırıcısıyla ışın demetini daraltıp genişletin.</li>
+<li><b>E harfini inceleyin.</b> Bulanık harfi tümseksiz yüzeyle karşılaştırın; turuncu başlıklı satır gözün ölçülen görme keskinliğidir. Göz bebeği büyüdükçe bulanıklığın nasıl değiştiğine bakın.</li>
+<li><b>Bütün gözlere bakın.</b> Bir ölçü seçin; grafik her gözü bir nokta olarak gösterir ve Spearman katsayısını hesaplar.</li>
+<li><b>Kendi dosyanızla deneyin.</b> Sayfanın sonundan aynı biçimdeki bir veri dosyasını yükleyebilirsiniz.</li>
+</ol>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Verideki sayılar ne anlama geliyor?</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Sütun</th><th>Anlamı</th><th>Birim</th></tr></thead><tbody id="dict"></tbody></table></div>
+<h2 style="margin-top:1.2em">Birimler ve dönüşümler</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Büyüklük</th><th>Ne demek?</th><th>Dönüşüm</th></tr></thead><tbody id="units"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Kendi dosyanızı yükleyin</h2>
+<p class="mute" style="max-width:70ch">Dosya, Mendeley Data’daki özgün dosyayla aynı biçimde olmalıdır: noktalı virgülle ayrılmış sütunlar, ondalık ayracı virgül, ilk satırda sütun adları (id_pers, id_eye, kc_pos, kc_stage, cpd_01 … cpd_15, acuity, r0_0, r1_1 … r3_8). Dosya bilgisayarınızdan çıkmaz; hesaplar tarayıcıda yapılır.</p>
+<input type="file" id="file" accept=".txt,.csv"> <button id="reset" type="button">Özgün veriye dön</button>
+<p class="small" id="fmsg" role="status"></p>
+<p class="small mute">Veri: Luguzis, A. ve Līduma, S. (2020). <i>Corneal parameters and vision quality in keratoconus</i> [Veri seti]. Mendeley Data, V1. <a href="https://doi.org/10.17632/3nz4fkwn3y.1">doi:10.17632/3nz4fkwn3y.1</a>, CC BY 4.0 lisansı. Ölçüm yöntemi: Liduma vd. (2020), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7690078/">BMC Ophthalmology</a>. Bu sayfa “Küçük Tümsek, Büyük Bozulma” TÜBİTAK 2204-A projesi için hazırlanmıştır.</p>
+</div></section>
+
+<script>
+{
+const RAW={"cols":["id_pers","id_eye","kc_pos","kc_stage","cpd_01","cpd_03","cpd_05","cpd_07","cpd_09","cpd_11","cpd_13","cpd_15","acuity","r0_0","r1_1","r1_2","r1_3","r1_4","r1_5","r1_6","r1_7","r1_8","r2_1","r2_2","r2_3","r2_4","r2_5","r2_6","r2_7","r2_8","r3_1","r3_2","r3_3","r3_4","r3_5","r3_6","r3_7","r3_8"],"rows":[[1.0,1.0,"P","I",-0.077,0.673,-0.904,0.673,-1.022,-1.946,-2.243,-2.217,0.91,1.0,10.0,15.0,12.0,5.0,-10.0,-14.0,-10.0,-1.0,8.0,18.0,15.0,5.0,-10.0,-19.0,-16.0,-4.0,-7.0,10.0,7.0,7.0,-1.0,-11.0,-14.0,-7.0],[1.0,2.0,"P","II",-0.888,-0.932,-1.022,-0.986,-1.758,-2.398,-1.977,-3.498,0.31,4.0,19.0,11.0,0.0,-8.0,-8.0,-3.0,7.0,17.0,16.0,6.0,-18.0,-17.0,-11.0,-5.0,5.0,17.0,-5.0,-3.0,-13.0,-14.0,-5.0,1.0,7.0,4.0],[2.0,3.0,"P","I",0.673,0.673,0.673,0.386,-0.842,-0.761,-1.281,-1.901,0.76,4.0,8.0,12.0,13.0,9.0,1.0,-5.0,-5.0,2.0,4.0,13.0,15.0,8.0,-6.0,-13.0,-12.0,-7.0,-7.0,5.0,10.0,0.0,-12.0,-11.0,-11.0,-8.0],[2.0,4.0,"P","II",-0.223,-0.647,-0.593,-0.663,-1.308,-1.327,-2.275,-2.592,0.54,-1.0,3.0,1.0,-3.0,-4.0,0.0,0.0,0.0,3.0,3.0,1.0,-7.0,-5.0,8.0,3.0,-3.0,4.0,-2.0,0.0,-9.0,-3.0,14.0,8.0,-6.0,0.0],[3.0,5.0,"P","II",-0.307,-0.507,-0.904,-0.647,-1.275,-2.016,-2.554,-2.087,1.15,0.0,13.0,15.0,12.0,4.0,-8.0,-16.0,-13.0,0.0,16.0,19.0,16.0,9.0,-9.0,-21.0,-20.0,-2.0,2.0,10.0,11.0,2.0,-8.0,-11.0,-11.0,-7.0],[4.0,7.0,"C","II",-0.513,0.186,-0.904,-0.986,-1.308,-2.135,-2.568,-3.174,0.69,4.0,14.0,4.0,-6.0,-9.0,-8.0,2.0,16.0,19.0,7.0,-4.0,-15.0,-14.0,-18.0,2.0,24.0,17.0,-11.0,-14.0,-12.0,-5.0,-14.0,9.0,20.0,4.0],[4.0,8.0,"C","I",-1.125,-0.182,-0.372,-0.174,-0.888,-1.008,-2.913,-2.33,0.55,-1.0,4.0,8.0,10.0,1.0,-8.0,-10.0,-5.0,2.0,3.0,13.0,21.0,7.0,-15.0,-12.0,-9.0,2.0,-6.0,10.0,21.0,10.0,-17.0,-6.0,-8.0,-2.0],[5.0,9.0,"P","II",-0.683,-1.008,-1.092,-1.569,-1.517,-1.625,-1.869,-2.558,0.65,0.0,13.0,2.0,-8.0,-10.0,-9.0,-4.0,9.0,16.0,15.0,-5.0,-14.0,-10.0,-9.0,-6.0,12.0,22.0,-2.0,-13.0,-12.0,-2.0,-3.0,-3.0,8.0,12.0],[5.0,10.0,"P","I",-0.663,-1.281,-1.517,-1.723,-2.103,-2.918,-2.899,-2.943,0.65,-4.0,4.0,10.0,7.0,0.0,-6.0,-9.0,-11.0,-6.0,6.0,13.0,8.0,0.0,-1.0,-4.0,-15.0,-8.0,-2.0,4.0,1.0,5.0,11.0,5.0,-9.0,-5.0],[6.0,11.0,"P","III",-0.986,-0.761,-0.399,-0.761,-0.582,-1.058,-1.947,-2.891,0.55,-2.0,9.0,8.0,4.0,-5.0,-16.0,-16.0,-5.0,4.0,9.0,11.0,15.0,3.0,-15.0,-18.0,-2.0,9.0,-17.0,5.0,28.0,9.0,-3.0,-10.0,12.0,6.0],[6.0,12.0,"C","III",-0.932,-0.765,-0.728,-1.396,-1.241,-2.867,-3.668,-4.315,0.42,-2.0,2.0,6.0,6.0,1.0,-7.0,-10.0,-7.0,-2.0,3.0,12.0,11.0,3.0,-12.0,-17.0,-9.0,-1.0,3.0,8.0,15.0,12.0,-12.0,-5.0,-3.0,9.0],[7.0,13.0,"C","III",-3.999,-1.853,-2.233,-2.719,-3.354,-3.648,-4.049,-4.085,0.18,6.0,8.0,11.0,8.0,-7.0,-24.0,-13.0,8.0,14.0,-16.0,2.0,12.0,-9.0,-31.0,-16.0,24.0,10.0,-32.0,1.0,19.0,2.0,0.0,-1.0,40.0,6.0],[7.0,14.0,"C","II",-1.275,-1.668,-1.744,-2.806,-2.513,-3.246,-3.97,-4.034,0.24,8.0,14.0,12.0,5.0,-5.0,-10.0,-8.0,1.0,5.0,1.0,3.0,0.0,-6.0,-12.0,-11.0,-3.0,2.0,-11.0,-10.0,1.0,9.0,2.0,-3.0,0.0,1.0],[8.0,15.0,"C","I",0.562,0.673,0.673,0.139,-0.307,-1.058,-1.575,-2.135,0.46,1.0,1.0,1.0,3.0,0.0,-3.0,-1.0,0.0,1.0,2.0,-3.0,8.0,1.0,-6.0,-2.0,-2.0,-1.0,4.0,-3.0,11.0,-4.0,-5.0,-1.0,-4.0,-2.0],[8.0,16.0,"P","II",0.274,0.673,-0.507,-0.892,-1.513,-1.625,-2.135,-2.558,0.33,-2.0,10.0,1.0,-7.0,-11.0,-12.0,-6.0,6.0,15.0,1.0,0.0,-5.0,0.0,-7.0,-13.0,1.0,23.0,-25.0,1.0,7.0,11.0,8.0,-10.0,-9.0,27.0],[9.0,17.0,"P","II",-0.986,-1.092,-1.089,-1.396,-2.534,-2.884,-3.2,-3.762,0.56,0.0,6.0,2.0,0.0,-1.0,-5.0,-4.0,1.0,6.0,1.0,-2.0,-3.0,4.0,-3.0,-7.0,0.0,5.0,-7.0,-7.0,-5.0,12.0,4.0,-2.0,-4.0,0.0],[9.0,18.0,"P","II",0.673,0.673,-0.683,-0.833,-1.364,-1.477,-2.087,-2.405,0.77,2.0,9.0,8.0,1.0,-6.0,-4.0,0.0,3.0,6.0,5.0,8.0,-4.0,-14.0,-5.0,6.0,1.0,3.0,-9.0,1.0,-6.0,-10.0,0.0,14.0,2.0,-2.0],[10.0,19.0,"P","III",0.616,-0.507,-0.888,-1.092,-1.765,-2.753,-3.014,-3.328,0.46,-9.0,32.0,29.0,5.0,-16.0,-25.0,-23.0,-13.0,9.0,48.0,47.0,8.0,-19.0,-25.0,-20.0,-19.0,14.0,12.0,33.0,5.0,-9.0,-18.0,-6.0,-17.0,1.0],[11.0,20.0,"P","III",-1.658,-2.778,-3.169,-2.782,-3.254,-3.677,-4.341,-4.525,0.21,-5.0,29.0,17.0,-1.0,-15.0,-17.0,-6.0,15.0,30.0,14.0,1.0,-17.0,-26.0,-26.0,-13.0,16.0,29.0,-15.0,-17.0,-19.0,-8.0,-12.0,-9.0,12.0,18.0],[11.0,21.0,"P","I",-1.308,-1.391,-1.765,-1.517,-1.697,-2.161,-3.552,-3.08,0.44,-3.0,2.0,3.0,1.0,-2.0,-4.0,-2.0,-1.0,0.0,2.0,6.0,3.0,-2.0,-7.0,-2.0,0.0,0.0,-1.0,6.0,4.0,3.0,-7.0,-2.0,2.0,2.0],[12.0,22.0,"P","II",0.673,0.673,-0.182,-0.399,-0.765,-1.869,-2.196,-2.468,0.43,0.0,11.0,0.0,-10.0,-10.0,-7.0,-3.0,6.0,16.0,9.0,-14.0,-10.0,-6.0,-2.0,-5.0,2.0,18.0,-16.0,-25.0,-20.0,10.0,9.0,-2.0,-4.0,6.0],[12.0,23.0,"P","I",0.673,0.673,0.562,0.562,0.562,-0.182,-0.875,-1.092,1.0,-3.0,2.0,5.0,-1.0,-4.0,-2.0,-2.0,-7.0,-6.0,2.0,12.0,-1.0,-3.0,3.0,7.0,-13.0,-17.0,-12.0,5.0,-2.0,3.0,3.0,13.0,-16.0,-21.0],[13.0,24.0,"P","II",-0.513,0.386,-0.182,-1.051,-0.875,-1.022,-1.81,-2.11,0.56,0.0,22.0,1.0,-12.0,-15.0,-13.0,-2.0,15.0,27.0,17.0,-11.0,-22.0,-13.0,-12.0,-5.0,20.0,38.0,-13.0,-22.0,-14.0,-5.0,-4.0,-2.0,12.0,19.0],[13.0,25.0,"P","II",0.673,0.673,0.673,-0.223,-0.888,-1.008,-1.513,-2.328,0.6,1.0,20.0,32.0,24.0,-2.0,-13.0,-16.0,-11.0,2.0,9.0,45.0,34.0,-7.0,-14.0,-25.0,-17.0,-11.0,-25.0,20.0,29.0,-12.0,-4.0,-18.0,-9.0,-20.0],[14.0,26.0,"C","II",-0.507,0.673,-0.626,-2.079,-2.032,-3.049,-2.935,-3.192,0.62,11.0,14.0,19.0,19.0,10.0,-8.0,-8.0,4.0,9.0,0.0,13.0,26.0,7.0,-23.0,-26.0,-9.0,-7.0,-12.0,3.0,27.0,4.0,-18.0,-20.0,-11.0,-20.0],[15.0,28.0,"C","III",-1.517,-1.051,-1.092,-1.765,-2.586,-2.775,-2.945,-3.896,0.32,-2.0,10.0,5.0,1.0,-6.0,-21.0,-13.0,7.0,14.0,0.0,1.0,15.0,2.0,-26.0,-11.0,20.0,10.0,-29.0,5.0,30.0,3.0,-18.0,11.0,32.0,-13.0],[15.0,29.0,"C","III",-1.721,-1.381,-1.633,-2.657,-2.436,-3.687,-3.804,-4.264,0.38,-3.0,16.0,16.0,3.0,-14.0,-23.0,-14.0,-3.0,5.0,10.0,19.0,10.0,-18.0,-22.0,3.0,10.0,4.0,-15.0,7.0,21.0,-1.0,-12.0,21.0,30.0,1.0],[16.0,30.0,"P","I",-0.077,0.673,0.673,-0.14,-0.399,-0.663,-0.761,-1.766,1.28,0.0,4.0,0.0,-2.0,-2.0,-1.0,1.0,4.0,5.0,4.0,-2.0,-4.0,-3.0,-3.0,2.0,6.0,6.0,0.0,-2.0,-2.0,-5.0,-4.0,-3.0,5.0,3.0],[16.0,31.0,"P","I",-0.507,0.673,0.673,0.673,0.386,-0.315,-0.888,-1.135,1.02,-1.0,2.0,3.0,3.0,0.0,-2.0,-3.0,-3.0,-2.0,2.0,6.0,5.0,3.0,-3.0,-4.0,-3.0,-2.0,-3.0,6.0,3.0,0.0,-3.0,-7.0,-3.0,-2.0],[17.0,32.0,"P","II",-0.182,-0.507,-0.174,-0.663,-1.502,-2.172,-2.781,-2.972,0.4,3.0,28.0,6.0,-11.0,-19.0,-22.0,-7.0,25.0,39.0,27.0,-8.0,-22.0,-22.0,-35.0,-14.0,30.0,48.0,-9.0,-23.0,-14.0,-3.0,-21.0,-10.0,18.0,19.0],[17.0,33.0,"P","II",0.186,-0.412,-0.842,-0.842,-1.705,-2.292,-2.231,-2.965,0.61,7.0,29.0,12.0,-5.0,-17.0,-16.0,5.0,27.0,34.0,29.0,5.0,-18.0,-38.0,-34.0,7.0,38.0,38.0,5.0,-11.0,-19.0,-32.0,-37.0,8.0,37.0,23.0],[18.0,34.0,"C","I",-0.904,-0.104,-0.765,-1.901,-2.266,-3.211,-3.369,-3.804,0.42,5.0,10.0,17.0,17.0,6.0,-7.0,-10.0,-6.0,-1.0,7.0,18.0,24.0,4.0,-18.0,-18.0,-12.0,-2.0,-7.0,8.0,13.0,3.0,-19.0,-12.0,-9.0,-8.0],[18.0,35.0,"P","I",0.186,0.673,0.386,0.186,-1.241,-2.196,-2.534,-3.198,0.6,4.0,8.0,2.0,-3.0,-7.0,-4.0,6.0,12.0,11.0,4.0,0.0,-6.0,-15.0,-12.0,6.0,16.0,12.0,-9.0,-3.0,-4.0,-15.0,-16.0,4.0,15.0,6.0],[19.0,36.0,"P","I",-1.573,-0.399,-0.663,-1.358,-1.765,-1.81,-1.985,-2.266,0.6,-1.0,2.0,5.0,5.0,-3.0,-5.0,-3.0,0.0,0.0,-4.0,5.0,10.0,-4.0,-5.0,-3.0,5.0,-3.0,-10.0,-4.0,6.0,-5.0,0.0,0.0,8.0,-9.0],[20.0,37.0,"P","I",0.673,0.673,0.562,-0.307,-0.761,-1.241,-2.276,-2.533,0.5,-3.0,5.0,3.0,0.0,-5.0,-10.0,-7.0,0.0,6.0,0.0,1.0,4.0,0.0,-10.0,-5.0,6.0,8.0,-11.0,-3.0,6.0,5.0,-6.0,4.0,7.0,2.0],[20.0,38.0,"P","I",0.673,0.673,0.673,0.386,-0.513,-1.188,-1.386,-1.399,0.73,-3.0,4.0,3.0,-1.0,-5.0,-7.0,-5.0,0.0,3.0,2.0,5.0,3.0,-3.0,-7.0,-4.0,1.0,4.0,-7.0,1.0,6.0,4.0,-3.0,-1.0,1.0,0.0],[21.0,39.0,"P","II",-0.507,0.186,0.673,-0.495,-0.513,-1.051,-1.74,-2.044,1.05,-1.0,11.0,0.0,-7.0,-5.0,-3.0,-4.0,0.0,9.0,11.0,-9.0,-18.0,-2.0,3.0,-5.0,-6.0,12.0,-13.0,-16.0,-22.0,4.0,6.0,-3.0,-10.0,4.0],[21.0,40.0,"P","I",-0.095,0.673,0.673,0.673,0.386,-0.399,-0.604,-0.728,1.0,-5.0,8.0,2.0,-7.0,-11.0,-9.0,-5.0,-1.0,4.0,16.0,9.0,-9.0,-11.0,-6.0,0.0,3.0,10.0,8.0,6.0,-6.0,-5.0,-3.0,5.0,7.0,9.0],[22.0,41.0,"P","II",0.673,0.0,-0.959,-0.157,-0.761,-1.125,-1.449,-2.003,0.69,4.0,21.0,22.0,16.0,3.0,-11.0,-12.0,-3.0,13.0,16.0,20.0,20.0,5.0,-18.0,-25.0,-11.0,5.0,-9.0,2.0,17.0,8.0,-17.0,-20.0,-11.0,-8.0],[22.0,42.0,"C","II",0.03,-0.513,-1.224,-1.449,-1.66,-2.168,-2.719,-2.752,0.35,5.0,15.0,8.0,-4.0,-11.0,-8.0,1.0,11.0,15.0,7.0,2.0,-11.0,-20.0,-11.0,7.0,15.0,12.0,-12.0,-7.0,-7.0,-15.0,-8.0,14.0,16.0,-1.0],[23.0,43.0,"P","III",-0.888,-0.507,-1.413,-1.569,-1.841,-2.31,-2.311,-2.527,0.43,2.0,30.0,4.0,-17.0,-26.0,-19.0,-4.0,24.0,40.0,16.0,-11.0,-35.0,-28.0,-16.0,-7.0,32.0,45.0,-24.0,-24.0,-28.0,-3.0,2.0,-2.0,19.0,18.0],[23.0,44.0,"P","I",0.186,0.673,0.673,0.673,0.673,0.673,0.386,-0.593,1.55,-2.0,0.0,-1.0,-1.0,0.0,0.0,-2.0,-4.0,-2.0,1.0,0.0,-1.0,3.0,2.0,0.0,-6.0,-3.0,-9.0,-2.0,-2.0,1.0,1.0,0.0,-5.0,-4.0],[24.0,45.0,"C","III",-1.058,-1.051,-1.705,-1.697,-2.799,-3.552,-4.165,-4.598,0.45,3.0,16.0,9.0,0.0,-8.0,-14.0,-13.0,-2.0,11.0,16.0,8.0,2.0,-5.0,-14.0,-20.0,-3.0,10.0,-5.0,-2.0,19.0,10.0,-5.0,-17.0,15.0,6.0],[24.0,46.0,"P","II",0.128,0.274,-0.663,-1.575,-2.079,-2.942,-3.278,-3.53,0.41,13.0,30.0,8.0,-13.0,-21.0,-10.0,12.0,24.0,33.0,22.0,-10.0,-38.0,-39.0,-18.0,13.0,26.0,36.0,-12.0,-28.0,-31.0,-26.0,-15.0,13.0,22.0,7.0],[25.0,47.0,"P","I",0.186,0.673,0.673,-0.315,-0.513,-0.888,-1.051,-1.449,0.73,-4.0,2.0,2.0,-2.0,-5.0,-4.0,-3.0,-3.0,-2.0,7.0,6.0,-1.0,-5.0,-2.0,4.0,0.0,0.0,0.0,5.0,-1.0,-2.0,-4.0,4.0,2.0,2.0],[26.0,48.0,"C","I",0.673,0.673,0.673,0.139,-0.593,-0.761,-1.358,-1.758,0.65,1.0,-1.0,-1.0,1.0,-1.0,-1.0,2.0,4.0,3.0,-7.0,-3.0,3.0,-1.0,-4.0,3.0,8.0,4.0,-9.0,-1.0,4.0,-2.0,-6.0,4.0,9.0,-3.0],[27.0,49.0,"P","I",0.0,0.673,-0.495,-1.416,-1.705,-1.723,-1.613,-2.172,0.65,5.0,13.0,20.0,19.0,9.0,-7.0,-12.0,-7.0,1.0,6.0,22.0,28.0,10.0,-16.0,-22.0,-18.0,-8.0,-17.0,9.0,25.0,9.0,-14.0,-16.0,-12.0,-14.0],[27.0,50.0,"C","II",-0.223,-0.593,-1.058,-1.224,-1.613,-1.93,-2.661,-2.852,0.37,9.0,13.0,11.0,4.0,-6.0,-8.0,4.0,11.0,13.0,1.0,4.0,-1.0,-10.0,-18.0,7.0,16.0,7.0,-19.0,-9.0,-1.0,-16.0,-18.0,17.0,25.0,0.0],[28.0,51.0,"C","III",-3.446,-2.53,-2.424,-2.651,-2.657,-3.621,-3.513,-4.174,0.27,3.0,10.0,4.0,-1.0,7.0,-13.0,-6.0,8.0,12.0,1.0,-1.0,6.0,2.0,-18.0,-5.0,6.0,6.0,-7.0,0.0,12.0,21.0,-6.0,6.0,2.0,-7.0],[28.0,52.0,"C","III",-2.33,-1.543,-2.6,-3.154,-3.304,-4.061,-4.037,-4.538,0.1,2.0,10.0,8.0,-2.0,-12.0,-12.0,-5.0,1.0,6.0,8.0,12.0,-2.0,-15.0,-9.0,2.0,1.0,3.0,-6.0,7.0,9.0,-4.0,9.0,16.0,6.0,-2.0],[29.0,53.0,"C","III",-1.008,-1.051,-1.573,-1.705,-1.66,-2.771,-2.864,-3.442,0.3,7.0,11.0,13.0,7.0,-4.0,-11.0,-2.0,8.0,10.0,-4.0,4.0,5.0,-16.0,-23.0,1.0,16.0,5.0,-23.0,-9.0,5.0,-6.0,-20.0,12.0,27.0,1.0],[30.0,54.0,"P","III",-0.663,0.673,0.0,-1.051,-0.626,-1.513,-1.66,-2.225,0.94,-7.0,15.0,8.0,-4.0,-11.0,-7.0,-18.0,-9.0,7.0,22.0,12.0,-1.0,-1.0,-5.0,-18.0,-11.0,13.0,-3.0,1.0,9.0,14.0,13.0,-8.0,-6.0,9.0],[30.0,55.0,"C","III",0.386,0.139,-0.157,-1.128,-2.328,-2.814,-2.771,-3.61,0.53,2.0,20.0,12.0,-5.0,-15.0,-14.0,-8.0,1.0,12.0,15.0,8.0,-14.0,-19.0,-7.0,-6.0,-3.0,9.0,-8.0,3.0,-6.0,-5.0,17.0,15.0,1.0,-4.0],[31.0,56.0,"C","III",-1.449,-0.582,-1.658,-2.11,-2.505,-2.716,-3.61,-3.768,0.22,25.0,32.0,41.0,32.0,14.0,-6.0,-11.0,-1.0,17.0,8.0,33.0,34.0,5.0,-26.0,-35.0,-24.0,-8.0,-40.0,11.0,33.0,8.0,-26.0,-36.0,-28.0,-28.0],[31.0,57.0,"P","I",-0.673,-0.386,0.236,-0.307,-0.842,-1.125,-1.658,-1.477,0.77,2.0,10.0,-4.0,-13.0,-15.0,-6.0,9.0,20.0,20.0,3.0,-12.0,-22.0,-22.0,-4.0,18.0,26.0,22.0,-12.0,-17.0,-17.0,-13.0,-3.0,13.0,17.0,7.0],[32.0,58.0,"C","I",-0.095,0.673,0.673,-0.399,-0.307,-1.022,-1.513,-1.658,0.52,3.0,-1.0,-1.0,1.0,0.0,0.0,2.0,5.0,2.0,-6.0,-3.0,-1.0,-3.0,-4.0,-1.0,3.0,2.0,-2.0,2.0,-4.0,-3.0,-4.0,1.0,-2.0,-1.0],[33.0,59.0,"C","II",0.673,0.673,0.673,-0.095,-0.307,-0.647,-1.901,-2.168,1.14,10.0,20.0,25.0,14.0,-1.0,-12.0,-15.0,-7.0,9.0,9.0,25.0,12.0,-4.0,-17.0,-24.0,-15.0,-4.0,-19.0,10.0,10.0,3.0,-9.0,-12.0,-7.0,-16.0],[33.0,60.0,"C","III",0.186,-0.095,-0.315,-1.235,-1.308,-2.11,-2.225,-3.02,0.85,3.0,14.0,12.0,2.0,-9.0,-15.0,-10.0,-1.0,8.0,7.0,10.0,4.0,-9.0,-17.0,-10.0,4.0,7.0,-16.0,0.0,9.0,7.0,-1.0,1.0,15.0,5.0],[34.0,61.0,"P","III",0.0,-0.399,-0.875,-0.482,-2.328,-2.33,-2.542,-2.799,0.7,1.0,16.0,15.0,7.0,-4.0,-17.0,-14.0,-2.0,10.0,4.0,9.0,12.0,0.0,-18.0,-15.0,0.0,6.0,-21.0,0.0,19.0,15.0,-8.0,2.0,11.0,-3.0],[34.0,62.0,"C","III",null,-1.81,-1.697,-2.717,-3.687,-3.891,-4.118,-4.214,0.2,9.0,12.0,15.0,11.0,-3.0,-8.0,-3.0,6.0,7.0,-9.0,5.0,5.0,-19.0,-17.0,2.0,7.0,-8.0,-19.0,-4.0,7.0,-14.0,-5.0,22.0,17.0,-16.0],[35.0,63.0,"P","III",-1.573,-1.058,-1.513,-1.721,-2.217,-2.778,-3.038,-3.468,0.19,11.0,26.0,30.0,21.0,8.0,-2.0,-7.0,1.0,14.0,18.0,31.0,20.0,4.0,-8.0,-22.0,-17.0,2.0,-9.0,19.0,16.0,7.0,-1.0,-25.0,-31.0,-14.0],[35.0,64.0,"P","I",-0.02,0.673,0.673,-0.507,-0.904,-1.668,-2.018,-2.725,0.5,3.0,9.0,-1.0,-11.0,-13.0,-5.0,7.0,15.0,16.0,7.0,-7.0,-21.0,-21.0,-8.0,13.0,22.0,19.0,-5.0,-11.0,-18.0,-15.0,-9.0,12.0,18.0,11.0],[36.0,65.0,"P","II",-0.307,0.673,0.673,-0.315,-0.513,-0.663,-1.869,-2.518,0.65,4.0,7.0,13.0,8.0,-1.0,-10.0,-12.0,-10.0,-4.0,12.0,21.0,15.0,-1.0,-15.0,-12.0,-9.0,-3.0,0.0,16.0,17.0,-1.0,-16.0,-5.0,3.0,0.0],[36.0,66.0,"P","II",0.386,0.673,0.186,-0.507,-1.058,-1.947,-2.022,-2.655,0.59,-3.0,8.0,6.0,-1.0,-7.0,-11.0,-9.0,-2.0,5.0,6.0,6.0,4.0,-3.0,-9.0,-8.0,0.0,8.0,-10.0,2.0,12.0,6.0,-3.0,0.0,8.0,3.0],[37.0,67.0,"C","II",-0.182,0.562,0.274,0.386,0.186,-0.788,-1.493,-2.003,1.18,-1.0,6.0,4.0,3.0,-4.0,-11.0,-6.0,1.0,5.0,9.0,7.0,10.0,-2.0,-20.0,-12.0,1.0,9.0,4.0,11.0,14.0,6.0,-13.0,-5.0,3.0,6.0],[38.0,68.0,"P","II",-1.051,-1.241,-1.197,-2.534,-2.923,-3.441,-3.499,-3.815,0.6,9.0,21.0,22.0,17.0,5.0,-13.0,-16.0,-2.0,13.0,3.0,13.0,20.0,10.0,-20.0,-30.0,-12.0,2.0,-21.0,1.0,14.0,17.0,-12.0,-17.0,-10.0,-15.0],[39.0,69.0,"C","II",0.562,-0.412,-0.959,-1.022,-1.327,-2.505,-3.127,-3.127,0.3,4.0,8.0,7.0,4.0,-3.0,-11.0,-8.0,4.0,8.0,-2.0,2.0,10.0,3.0,-13.0,-15.0,3.0,3.0,-13.0,-4.0,15.0,9.0,-4.0,-5.0,2.0,-5.0],[39.0,70.0,"P","I",0.673,0.673,0.386,0.0,-0.077,-0.663,-1.766,-2.589,0.59,0.0,6.0,7.0,2.0,-4.0,-4.0,-2.0,-2.0,2.0,3.0,8.0,2.0,-4.0,-3.0,2.0,-5.0,-4.0,-6.0,0.0,-2.0,4.0,3.0,4.0,-7.0,-5.0],[40.0,71.0,"P","II",-1.396,-1.224,-1.95,-2.196,-2.707,-2.913,-3.814,-3.919,0.21,6.0,22.0,20.0,14.0,6.0,-12.0,-14.0,-1.0,14.0,13.0,17.0,18.0,11.0,-19.0,-31.0,-12.0,9.0,-25.0,7.0,20.0,19.0,-10.0,-27.0,-13.0,1.0],[40.0,72.0,"P","II",-0.986,-0.307,-1.449,-1.569,-1.633,-2.833,-2.942,-3.183,0.14,0.0,18.0,5.0,-8.0,-15.0,-11.0,-2.0,9.0,17.0,23.0,5.0,-18.0,-23.0,-16.0,1.0,13.0,24.0,8.0,-1.0,-18.0,-19.0,-15.0,7.0,14.0,19.0],[41.0,73.0,"C","II",0.274,-0.761,-1.625,-2.172,-2.6,-2.913,-3.23,-3.628,0.1,14.0,12.0,16.0,17.0,9.0,-4.0,0.0,12.0,14.0,-4.0,13.0,26.0,7.0,-25.0,-16.0,3.0,-5.0,-19.0,9.0,30.0,17.0,-33.0,-22.0,-2.0,-32.0],[41.0,74.0,"P","I",-0.307,0.673,-0.315,-0.507,-1.224,-1.543,-1.577,-1.633,0.46,1.0,10.0,11.0,3.0,-8.0,-9.0,-3.0,3.0,6.0,6.0,13.0,0.0,-17.0,-13.0,5.0,7.0,4.0,-12.0,5.0,-5.0,-14.0,-10.0,11.0,11.0,2.0],[42.0,75.0,"P","II",-1.477,-1.281,-1.022,-0.875,-1.092,-2.135,-2.942,-3.324,0.39,-1.0,14.0,14.0,2.0,-14.0,-18.0,-11.0,-2.0,7.0,10.0,16.0,1.0,-17.0,-23.0,-4.0,2.0,1.0,-11.0,8.0,6.0,-3.0,-11.0,13.0,12.0,-2.0],[42.0,76.0,"C","III",-2.276,-1.658,-1.947,-2.079,-3.175,-3.557,-3.938,-4.566,0.12,9.0,20.0,22.0,11.0,-7.0,-14.0,-14.0,-5.0,11.0,9.0,13.0,6.0,-13.0,-11.0,-19.0,-13.0,3.0,0.0,-17.0,4.0,7.0,15.0,-5.0,-9.0,12.0],[43.0,77.0,"C","I",-1.308,0.673,-0.392,-0.875,-1.396,-1.708,-1.625,-1.766,0.54,4.0,5.0,11.0,12.0,8.0,-1.0,-6.0,-4.0,0.0,-1.0,8.0,14.0,10.0,-5.0,-12.0,-8.0,-4.0,-9.0,1.0,9.0,6.0,-9.0,-8.0,-4.0,-8.0],[43.0,78.0,"C","III",0.274,0.139,-0.399,-0.663,-1.224,-1.712,-2.533,-3.234,0.47,12.0,20.0,15.0,1.0,-11.0,-8.0,4.0,12.0,18.0,0.0,6.0,-11.0,-26.0,-10.0,11.0,15.0,10.0,-36.0,-14.0,-12.0,-20.0,-1.0,19.0,18.0,2.0],[44.0,79.0,"P","I",0.673,0.673,-0.199,0.0,-0.728,-1.241,-1.633,-2.044,0.87,6.0,8.0,4.0,-1.0,-5.0,-5.0,5.0,14.0,15.0,-3.0,-4.0,-5.0,-14.0,-12.0,5.0,17.0,11.0,-13.0,-10.0,-4.0,-12.0,-11.0,5.0,11.0,1.0]]};
+const DICT=[['id_pers','Kişi numarası. Aynı kişinin iki gözü aynı numarayı taşır.','—'],['id_eye','Göz numarası; her göz için tektir.','—'],
+['kc_stage','Keratokonus evresi, Amsler–Krumeich sınıflaması (I, II, III). Evre arttıkça hastalık ilerlemiştir.','—'],
+['kc_pos','Koninin konumu: C merkezî (tepe göz bebeği merkezine 1,5 mm’den yakın), P çevresel.','—'],
+['cpd_03 … cpd_15','3, 5, 7, 9, 11, 13 ve 15 devir/derece uzaysal frekansta ölçülen kontrast duyarlılığı, logaritmik ölçekte. Büyük değer daha iyi görme demektir. Özgün makalede logaritmanın tabanı belirtilmediği için değerler yalnızca gözleri birbirleriyle karşılaştırmak için kullanılır.','log birim'],
+['cpd_01','Veri setinde bulunan ancak özgün makalede raporlanmayan sütun; projede kullanılmamıştır.','log birim'],
+['acuity','Görme keskinliği, ondalık ölçek (1,0 = 20/20). Ölçeğin ondalık olduğu, değer aralığından ve yükseklik ölçüleriyle negatif ilişkisinden anlaşılmaktadır; makalede birim yazılmamıştır.','ondalık'],
+['r0_0','Kornea merkezinin ideal küreye göre yüksekliği. Pozitif değer kürenin önünde (dışında), negatif değer arkasında demektir.','µm'],
+['rN_M','Merkezden N mm uzaklıktaki çember üzerinde M yönündeki noktanın yüksekliği. N = 1, 2, 3; M = 1 tepe yönü (sağ), sayım saat yönünün tersine 45° aralıklarla: 3 yukarı, 5 sol, 7 aşağı.','µm']];
+const UNITS=[['µm (mikrometre)','Milimetrenin binde biri. Bir saç teli yaklaşık 50–100 µm kalınlığındadır.','1 mm = 1000 µm'],
+['Eğim, µm/mm','1 mm ilerlerken yüksekliğin kaç µm değiştiği. Açıya çevrilebilir.','1 µm/mm = 0,001 rad ≈ 0,057°'],
+['İkinci fark, µm/mm²','Eğimin 1 mm’de ne kadar değiştiği; yüzeyin bükülmesinin (eğriliğin) ayrık karşılığı.','1 µm/mm² = 1 m⁻¹ eğrilik farkı'],
+['Kırma gücü, dioptri (D)','Bir yüzeyin ışığı ne kadar büktüğü; eğrilik yarıçapı metre cinsinden r ise güç (n − 1)/r’dir.','1 µm/mm² eğrilik farkı ≈ 0,376 D (n = 1,376)'],
+['Uzaysal frekans, devir/derece','Görme açısının bir derecesine düşen siyah–beyaz çizgi çifti sayısı. Büyük frekans ince çizgiler demektir.','—'],
+['Görme keskinliği','Ondalık 1,0 = 20/20 = logMAR 0; ondalık 0,5 = 20/40 = logMAR 0,3; ondalık 0,1 = 20/200 = logMAR 1,0.','logMAR = −log₁₀(ondalık)']];
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,n=1)=>v==null||isNaN(v)?'–':v.toFixed(n).replace('.',',').replace('-','−');
+const CS7=['cpd_03','cpd_05','cpd_07','cpd_09','cpd_11','cpd_13','cpd_15'];
+let D=[];
+function load(obj){const c=obj.cols;D=obj.rows.map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);return o}).map(o=>{o.CS=CS7.reduce((s,k)=>s+(+o[k]),0)/7;Object.assign(o,meas(o));return o});
+ const first={};D.slice().sort((a,b)=>a.id_eye-b.id_eye).forEach(o=>{if(!(o.id_pers in first))first[o.id_pers]=o.id_eye});D.forEach(o=>o.main=first[o.id_pers]===o.id_eye);fillEyes();}
+function prof(o,a){const b=(a+3)%8+1;return[o['r3_'+b],o['r2_'+b],o['r1_'+b],o.r0_0,o['r1_'+a],o['r2_'+a],o['r3_'+a]].map(Number)}
+function diff(a){return a.slice(1).map((v,i)=>v-a[i])}
+function bound(W,M,N,k){let m=Infinity,pq=[0,0];for(let p=0;p<N-k;p++)for(let q=0;q<=k;q++){const b=(W+M*(p*(p+1)+q*(q+1))/2)/(p+q+1);if(b<m){m=b;pq=[p,q]}}return[m,pq]}
+function meas(o){const pts=['r0_0'];for(const n of[1,2,3])for(let m=1;m<=8;m++)pts.push(`r${n}_${m}`);const h=pts.map(k=>+o[k]);const S=[];
+ for(let m=1;m<=8;m++){S.push(o['r1_'+m]-o.r0_0,o['r2_'+m]-o['r1_'+m],o['r3_'+m]-o['r2_'+m])}let C=0;for(let a=1;a<=4;a++)diff(diff(prof(o,a))).forEach(e=>C=Math.max(C,Math.abs(e)));
+ return{H1:Math.max(...h)-Math.min(...h),H2:Math.max(...h.map(Math.abs)),S1:Math.max(...S.map(Math.abs)),S2:Math.sqrt(S.reduce((s,v)=>s+v*v,0)/S.length),S4:o.r0_0-o.r1_5,C,B:spots(o,3,'f').rms}}
+function fillEyes(){const set=$('set').value;const L=D.filter(o=>set==='all'||o.main).sort((a,b)=>a.id_pers-b.id_pers||a.id_eye-b.id_eye);const cur=+$('eye').value;
+ $('eye').innerHTML=L.map(o=>`<option value="${esc(o.id_eye)}">Kişi ${esc(o.id_pers)} · göz ${esc(o.id_eye)} · evre ${esc(o.kc_stage)} · ${o.kc_pos==='C'?'merkezî':'çevresel'}</option>`).join('');
+ if(L.some(o=>o.id_eye===cur))$('eye').value=cur;draw();}
+function cur(){return D.find(o=>o.id_eye==$('eye').value)||D[0]}
+const NR=1.376,RC=7.8,KARC=(NR-1)/NR*1e-3*3437.75,PDC=NR-1;
+function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];const v=A[c][c]||1e-12;for(let r=0;r<n;r++)if(r!==c){const q=A[r][c]/v;for(let k=c;k<=n;k++)A[r][k]-=q*A[c][k]}}return A.map((r,i)=>r[n]/(r[i]||1e-12))}
+function lsq(rows,y){const m=rows[0].length,N=Array.from({length:m},()=>Array(m).fill(0)),v=Array(m).fill(0);rows.forEach((r,i)=>{for(let a=0;a<m;a++){v[a]+=r[a]*y[i];for(let b=0;b<m;b++)N[a][b]+=r[a]*r[b]}});return solve(N,v)}
+const bas=(x,y)=>[1,x,y,x*x,x*y,y*y,x*x*x,x*x*y,x*y*y,y*y*y];
+function surf(o){const P=[[0,0,+o.r0_0]];for(const n of[1,2,3])for(let m=1;m<=8;m++){const t=(m-1)*Math.PI/4;P.push([n*Math.cos(t),n*Math.sin(t),+o[`r${n}_${m}`]])}
+ const c=lsq(P.map(p=>bas(p[0],p[1])),P.map(p=>p[2]));const res=Math.sqrt(P.reduce((s,p)=>{const e=bas(p[0],p[1]).reduce((t,b,i)=>t+b*c[i],0)-p[2];return s+e*e},0)/P.length);return{c,res}}
+function grd(c,x,y){return[c[1]+2*c[3]*x+c[4]*y+3*c[6]*x*x+2*c[7]*x*y+c[8]*y*y,c[2]+c[4]*x+2*c[5]*y+c[7]*x*x+2*c[8]*x*y+3*c[9]*y*y]}
+function spots(o,pd,mode){const s=o._s||(o._s=surf(o)),a=pd/2,n=31,X=[],Y=[],G=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-a+2*a*i/(n-1),y=-a+2*a*j/(n-1);if(x*x+y*y<=a*a+1e-9){X.push(x);Y.push(y);G.push(grd(s.c,x,y))}}
+ const rows=[],rhs=[];X.forEach((x,i)=>{const y=Y[i];if(mode==='g'){rows.push([1,0,2*x,y,0]);rows.push([0,1,0,x,2*y])}else{rows.push([1,0,x]);rows.push([0,1,y])}rhs.push(G[i][0],G[i][1])});
+ const q=lsq(rows,rhs);let ss=0;const pts=X.map((x,i)=>{const r1=rows[2*i],r2=rows[2*i+1];const ex=G[i][0]-r1.reduce((t,v,k)=>t+v*q[k],0),ey=G[i][1]-r2.reduce((t,v,k)=>t+v*q[k],0);const p=[ex*KARC,ey*KARC];ss+=p[0]*p[0]+p[1]*p[1];return p});
+ return{pts,rms:Math.sqrt(ss/pts.length),res:s.res}}
+function spline(xs,ys){const n=xs.length,h=xs[1]-xs[0],M=Array(n).fill(0),a=Array(n).fill(0),b=Array(n).fill(0);for(let i=1;i<n-1;i++){const r=6*(ys[i+1]-2*ys[i]+ys[i-1])/(h*h);const den=4-(i>1?a[i-1]:0);a[i]=1/den;b[i]=(r-(i>1?b[i-1]:0))/den}
+ for(let i=n-2;i>=1;i--)M[i]=b[i]-a[i]*M[i+1];return x=>{let i=Math.min(n-2,Math.max(0,Math.floor((x-xs[0])/h)));const t=x-xs[i],u=xs[i+1]-x;
+ const y=(M[i]*u*u*u+M[i+1]*t*t*t)/(6*h)+(ys[i]/h-M[i]*h/6)*u+(ys[i+1]/h-M[i+1]*h/6)*t;const d=(-M[i]*u*u+M[i+1]*t*t)/(2*h)-(ys[i]/h-M[i]*h/6)+(ys[i+1]/h-M[i+1]*h/6);return[y,d]}}
+function drawCornea(){const o=cur();if(!o)return;const s=$('csvg'),a=+$('dia').value,p=prof(o,a),E=diff(diff(p)),pd=+$('pup').value,k=+$('kex').value,sp=spline([-3,-2,-1,0,1,2,3],p);
+ $('pupv').textContent=f(pd,1)+' mm';$('kv').textContent=k+' kat';
+ const W=s.clientWidth,H=s.clientHeight,cy=H/2,sv=(H/2-34)/3.3,xc=Math.max(70,W*0.2),xf=W-54,fs=(H/2-34)/400;let g='';
+ const X=(h,bump)=>xc+sv*(h*h/(2*RC)-(bump?k*sp(h)[0]/1000:0)),Yh=h=>cy-h*sv;
+ g+=`<line x1="${xf}" x2="${xf}" y1="${cy-400*fs}" y2="${cy+400*fs}" stroke="var(--line)" stroke-width="2"/>`;
+ [-200,0,200].forEach(v=>g+=`<text x="${xf+6}" y="${cy-v*fs+4}" font-size="11" fill="var(--mute)">${f(v,0)}</text>`);
+ g+=`<text x="${xf}" y="${H-8}" font-size="12" text-anchor="middle" fill="var(--mute)">odak düzlemi (µm)</text>`;
+ let dp='';for(let h=-3;h<=3.001;h+=0.05)dp+=`${X(h,0)},${Yh(h)} `;g+=`<polyline points="${dp}" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+ const NRAY=15,ra=pd/2;let rays='';for(let i=0;i<NRAY;i++){const h=-ra+2*ra*i/(NRAY-1),[,d]=sp(h),dy=RC*d,xs=X(h,1),ys=Yh(h),ylan=cy-dy*fs;
+  rays+=`<line x1="8" x2="${xs}" y1="${ys}" y2="${ys}" stroke="var(--teal)" stroke-opacity=".55"/><line x1="${xs}" x2="${xf}" y1="${ys}" y2="${ylan}" stroke="var(--teal)" stroke-opacity=".75"/><circle cx="${xf}" cy="${ylan}" r="3" fill="var(--warm)"/>`}
+ g+=rays;
+ for(let j=0;j<7;j++){const lo=Math.max(-3,j-3-0.5),hi=Math.min(3,j-3+0.5),dP=(j>0&&j<6)?-PDC*E[j-1]:null;let pl='';for(let h=lo;h<=hi+1e-9;h+=0.05)pl+=`${X(h,1)},${Yh(h)} `;
+  const col=dP==null?'var(--mute)':dP>=0?'var(--warm)':'var(--cool)',w=dP==null?3:3+Math.min(9,Math.abs(dP)*0.7);g+=`<polyline points="${pl}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  if(dP!=null)g+=`<text x="${X(j-3,1)-10}" y="${Yh(j-3)+4}" font-size="12" text-anchor="end" fill="${col}" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${dP>=0?'+':''}${f(dP,1)} D</text>`}
+ g+=`<line x1="${xc+sv*0.9}" x2="${xc+sv*0.9}" y1="${Yh(3.3)}" y2="${Yh(ra)}" stroke="var(--ink)" stroke-width="5"/><line x1="${xc+sv*0.9}" x2="${xc+sv*0.9}" y1="${Yh(-ra)}" y2="${Yh(-3.3)}" stroke="var(--ink)" stroke-width="5"/>`;
+ g+=`<text x="${xc+sv*0.9+8}" y="${Yh(3.15)}" font-size="12" fill="var(--mute)">iris</text><text x="10" y="18" font-size="12" fill="var(--mute)">gelen ışık →</text>`;
+ s.innerHTML=g;
+ const D=diff(p),xx=[-3,-2,-1,0,1,2,3];let t='<thead><tr><th>Aralık (mm)</th><th>Eğim (µm/mm)</th><th>Açı (mrad)</th><th>Odakta kayma (µm)</th></tr></thead><tbody>';
+ D.forEach((d,i)=>t+=`<tr><td>${f(xx[i],0)} → ${f(xx[i+1],0)}</td><td>${f(d,0)}</td><td>${f(d,0)}</td><td>${f(RC*d,0)}</td></tr>`);
+ $('ctab').innerHTML=t+'</tbody>';t='<thead><tr><th>Nokta (mm)</th><th>İkinci fark (µm/mm²)</th><th>Güç değişimi ≈ −0,376 × E (D)</th></tr></thead><tbody>';
+ E.forEach((e,i)=>t+=`<tr><td>${f(xx[i+1],0)}</td><td>${f(e,0)}</td><td>${-PDC*e>=0?'+':''}${f(-PDC*e,1)}</td></tr>`);$('ctab2').innerHTML=t+'</tbody>';
+ if(!s._ro){s._ro=new ResizeObserver(()=>drawCornea());s._ro.observe(s)}}
+const ROWS=[[1,'1,0','20/20'],[0.5,'0,5','20/40'],[0.25,'0,25','20/80'],[0.1,'0,1','20/200']];
+function eImg(cv,Hm,ori,pts){const N=120;cv.width=N;cv.height=N;const fov=2.6*Hm,px=fov/N,u=Hm/5,mask=new Float32Array(N*N);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++){let X=(i+(a+0.5)/3)*px-fov/2,Y=(j+(b+0.5)/3)*px-fov/2;for(let r=0;r<ori;r++)[X,Y]=[Y,-X];const cu=(X+Hm/2)/u,cw=(Y+Hm/2)/u;
+  if(cu>=0&&cu<5&&cw>=0&&cw<5){const ci=Math.floor(cu),cj=Math.floor(cw);if(ci===0||cj%2===0)s++}}mask[j*N+i]=s/9}
+ let out=mask;if(pts){out=new Float32Array(N*N);const bins=new Map();pts.forEach(p=>{const kx=Math.round(p[0]/px),ky=Math.round(-p[1]/px),key=kx+','+ky;bins.set(key,(bins.get(key)||0)+1)});const w=1/pts.length;
+  for(const[key,c]of bins){const[dx,dy]=key.split(',').map(Number),wc=c*w;for(let y=Math.max(0,dy);y<Math.min(N,N+dy);y++){const ro=y*N,rs=(y-dy)*N;for(let x=Math.max(0,dx);x<Math.min(N,N+dx);x++)out[ro+x]+=wc*mask[rs+x-dx]}}}
+ const ctx=cv.getContext('2d'),im=ctx.createImageData(N,N);for(let q=0;q<N*N;q++){const v=Math.round(255*(1-Math.min(1,out[q])));im.data[4*q]=im.data[4*q+1]=im.data[4*q+2]=v;im.data[4*q+3]=255}ctx.putImageData(im,0,0)}
+function drawE(){const o=cur();if(!o)return;const pd=+$('pup').value,mode=$('corr').value,S=spots(o,pd,mode),ac=+o.acuity;
+ const near=ROWS.reduce((b,r,i)=>Math.abs(Math.log(r[0]/ac))<Math.abs(Math.log(ROWS[b][0]/ac))?i:b,0);
+ const ch=$('echart');if(!ch.children.length){ch.innerHTML='<span class="corner"></span>'+ROWS.map((r,i)=>`<span class="hd" id="hd${i}">ondalık ${r[1]}<br>${r[2]}</span>`).join('')+'<span class="lab">Tümseksiz yüzey</span>'+ROWS.map((r,i)=>`<canvas id="e0${i}" aria-label="Tümseksiz yüzeyde E harfi, ondalık ${r[1]}"></canvas>`).join('')+'<span class="lab">Bu göz</span>'+ROWS.map((r,i)=>`<canvas id="e1${i}" aria-label="Seçilen gözde E harfi, ondalık ${r[1]}"></canvas>`).join('');ROWS.forEach((r,i)=>eImg($('e0'+i),5/r[0],i,null))}
+ ROWS.forEach((r,i)=>{eImg($('e1'+i),5/r[0],i,S.pts);$('hd'+i).classList.toggle('on',i===near)});
+ const sv=$('spsvg'),W=sv.clientWidth,H=sv.clientHeight,lim=Math.max(6,...S.pts.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))*1.1,sc=Math.min(W,H)/2/lim,cx=W/2,cy=H/2;
+ let g=`<line x1="0" x2="${W}" y1="${cy}" y2="${cy}" stroke="var(--line)"/><line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="var(--line)"/><rect x="${cx-2.5*sc}" y="${cy-2.5*sc}" width="${5*sc}" height="${5*sc}" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>`;
+ S.pts.forEach(p=>g+=`<circle cx="${cx+p[0]*sc}" cy="${cy-p[1]*sc}" r="1.6" fill="var(--teal)" fill-opacity=".55"/>`);
+ const tick=lim>15?10:5;g+=`<line x1="${cx+tick*sc}" x2="${cx+tick*sc}" y1="${cy-4}" y2="${cy+4}" stroke="var(--mute)"/><text x="${cx+tick*sc}" y="${cy+16}" font-size="11" text-anchor="middle" fill="var(--mute)">${tick}′</text>`;sv.innerHTML=g;
+ $('einfo').innerHTML=`<p style="margin-top:0;font-weight:600">Kişi ${esc(o.id_pers)}, göz ${esc(o.id_eye)}</p><div class="kv"><span>Göz bebeği çapı</span><b>${f(pd,1)} mm</b><span>Benzetilen bulanıklık (kök ortalama kare)</span><b>${f(S.rms,1)}′</b>
+ <span>Ölçülen görme keskinliği</span><b>${f(ac,2)} (ondalık)</b><span>Polinomun 25 noktadan sapması</span><b>${f(S.res,1)} µm</b></div>
+ <p class="small mute">20/20 satırındaki E’nin çizgi kalınlığı 1 yay dakikası, harf boyu 5 yay dakikasıdır. Bulanıklık çizgi kalınlığını aştıkça harfin kolları birbirine karışır. Polinom sapması büyükse benzetim o göz için daha az güvenilirdir. Benzetim ile ölçülen keskinlik arasındaki fark, modelin hesaba katmadığı etkenleri gösterir.</p>`;
+ if(!sv._ro){sv._ro=new ResizeObserver(()=>drawE());sv._ro.observe(sv)}}
+function draw(){const o=cur();if(!o)return;const a=+$('dia').value,p=prof(o,a),Dd=diff(p),E=diff(Dd),W=Math.max(...p)-Math.min(...p),M=Math.max(...E.map(Math.abs));
+ const B=Dd.map((d,k)=>bound(W,M,6,k));drawProfile(p,Dd,B);
+ const x=[-3,-2,-1,0,1,2,3];let rows='<thead><tr><th>Nokta (mm)</th><th>Yükseklik a (µm)</th><th>Eğim D (µm/mm)</th><th>İkinci fark E (µm/mm²)</th><th>Teorem 2 sınırı d*</th><th>Oran |D|/d*</th></tr></thead><tbody>';
+ x.forEach((xx,j)=>{const d=j<6?Dd[j]:null,e=(j>0&&j<6)?E[j-1]:null,b=j<6?B[j][0]:null;rows+=`<tr><td>${f(xx,0)}</td><td>${f(p[j],0)}</td><td>${j<6?f(d,0):''}</td><td>${e==null?'':f(e,0)}</td><td>${b==null?'':f(b,1)}</td><td>${b?f(Math.abs(d)/b,2):''}</td></tr>`});
+ $('tab').innerHTML=rows+'</tbody>';const kmax=Dd.map((d,k)=>Math.abs(d)/B[k][0]).reduce((m,v,i,A)=>v>A[m]?i:m,0);
+ $('sum').textContent=`Bu çapta yükseklik farkı W = ${f(W,0)} µm, en büyük |ikinci fark| M = ${f(M,0)} µm/mm². En dik adım ${f(x[kmax],0)} ile ${f(x[kmax+1],0)} mm arasındadır; sınırı belirleyen pencere sağa ${B[kmax][1][0]}, sola ${B[kmax][1][1]} adımdır.`;
+ $('info').innerHTML=`<p style="margin-top:0;font-weight:600">Kişi ${esc(o.id_pers)}, göz ${esc(o.id_eye)}</p><div class="kv">
+ <span>Evre (Amsler–Krumeich)</span><b>${esc(o.kc_stage)}</b><span>Koninin konumu</span><b>${o.kc_pos==='C'?'merkezî':'çevresel'}</b>
+ <span>Görme keskinliği (ondalık)</span><b>${f(+o.acuity,2)}</b><span>Kontrast duyarlılığı (7 frekans ort.)</span><b>${f(o.CS,2)}</b>
+ <span>H1 yükseklik farkı</span><b>${f(o.H1,0)} µm</b><span>S1 en büyük eğim</span><b>${f(o.S1,0)} µm/mm</b><span>C en büyük ikinci fark</span><b>${f(o.C,0)} µm/mm²</b>
+ <span>C’nin kırma gücü karşılığı</span><b>≈ ${f(o.C*0.376,1)} D</b></div>`;scatter();drawCornea();drawE();}
+function drawProfile(p,Dd,B){const s=$('psvg');const go=()=>{const Wd=s.clientWidth,H=s.clientHeight,ml=46,mr=28,mt=16,mb=36,ph=(H-mt-mb)*0.55,bh=(H-mt-mb)*0.30;
+ const lo=Math.min(-5,...p),hi=Math.max(5,...p),X=i=>ml+(Wd-ml-mr)*i/6,Y=v=>mt+ph*(hi-v)/(hi-lo);let g='';
+ [lo,0,hi].forEach(v=>g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${f(v,0)}</text>`);
+ g+=`<polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="${p.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;p.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="var(--teal)"/>`);
+ const by=mt+ph+26,bmax=Math.max(...B.map(b=>b[0]),1),BH=v=>bh*v/bmax;
+ Dd.forEach((d,k)=>{const cx=(X(k)+X(k+1))/2,w=Math.max(10,(Wd-ml-mr)/6*0.42);g+=`<rect x="${cx-w/2}" y="${by+bh-BH(B[k][0])}" width="${w}" height="${BH(B[k][0])}" fill="none" stroke="var(--mute)" stroke-dasharray="3 3"/><rect x="${cx-w/2}" y="${by+bh-BH(Math.abs(d))}" width="${w}" height="${BH(Math.abs(d))}" fill="${d>=0?'var(--warm)':'var(--cool)'}" opacity=".85"/>`});
+ g+=`<text x="${ml}" y="${by-6}" font-size="12" fill="var(--mute)">${Wd<520?'|eğim| ve sınır':'|eğim| ve Teorem 2 sınırı (turuncu: yükselen, mavi: alçalan adım)'}</text>`;
+ [-3,-2,-1,0,1,2,3].forEach((x,i)=>g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${f(x,0)}${Wd<520?'':' mm'}</text>`);
+ g+=`<text x="12" y="${mt+ph/2}" font-size="12" fill="var(--mute)" transform="rotate(-90 12 ${mt+ph/2})" text-anchor="middle">µm</text>`;s.innerHTML=g};
+ go();if(!s._ro){s._ro=new ResizeObserver(()=>draw());s._ro.observe(s)}}
+function rank(a){const idx=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=Array(a.length);let i=0;while(i<idx.length){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;for(let k=i;k<=j;k++)r[idx[k][1]]=(i+j)/2+1;i=j+1}return r}
+function pear(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxy=0,sx=0,sy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sx+=(x[i]-mx)**2;sy+=(y[i]-my)**2}return sxy/Math.sqrt(sx*sy)}
+function scatter(){const s=$('ssvg'),m=$('meas').value,set=$('set').value,L=D.filter(o=>set==='all'||o.main),xs=L.map(o=>o[m]),ys=L.map(o=>o.CS),sel=cur();
+ const r=pear(rank(xs),rank(ys));$('rho').textContent='rₛ = '+f(r,2);$('rhonote').textContent=`${L.length} göz. ${set==='all'?'Aynı kişinin iki gözü bağımsız sayıldığı için bu katsayı yalnızca betimleyicidir.':'Her kişiden bir göz alındığı için gözler bağımsızdır.'}`;
+ const Wd=s.clientWidth,H=s.clientHeight,ml=48,mr=14,mt=14,mb=40,xa=Math.min(...xs),xb=Math.max(...xs),ya=Math.min(...ys),yb=Math.max(...ys),px=(xb-xa||1)*0.06,py=(yb-ya||1)*0.08,x0=xa-px,x1=xb+px,y0=ya-py,y1=yb+py,X=v=>ml+(Wd-ml-mr)*(v-x0)/((x1-x0)||1),Y=v=>mt+(H-mt-mb)*(y1-v)/((y1-y0)||1);
+ let g=`<line x1="${ml}" x2="${Wd-mr}" y1="${H-mb}" y2="${H-mb}" stroke="var(--line)"/><line x1="${ml}" x2="${ml}" y1="${mt}" y2="${H-mb}" stroke="var(--line)"/>`;
+ g+=`<text x="${X(xa)}" y="${H-12}" font-size="12" text-anchor="middle" fill="var(--mute)">${f(xa,0)}</text><text x="${X(xb)}" y="${H-12}" font-size="12" text-anchor="middle" fill="var(--mute)">${f(xb,0)}</text><text x="${(ml+Wd-mr)/2}" y="${H-12}" font-size="12" text-anchor="middle" fill="var(--mute)">${esc($('meas').selectedOptions[0].textContent.split(':')[0])}</text>`;
+ g+=`<text x="${ml-6}" y="${Y(yb)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${f(yb,1)}</text><text x="${ml-6}" y="${Y(ya)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${f(ya,1)}</text><text x="14" y="${(mt+H-mb)/2}" font-size="12" fill="var(--mute)" transform="rotate(-90 14 ${(mt+H-mb)/2})" text-anchor="middle">kontrast duyarlılığı</text>`;
+ const col={I:'var(--ok)',II:'var(--teal)',III:'var(--warm)'};L.forEach(o=>g+=`<circle data-e="${esc(o.id_eye)}" cx="${X(o[m])}" cy="${Y(o.CS)}" r="${o===sel?9:6}" fill="${col[o.kc_stage]||'var(--teal)'}" fill-opacity=".75" stroke="${o===sel?'var(--ink)':'none'}" stroke-width="2" style="cursor:pointer"><title>Göz ${esc(o.id_eye)}, evre ${esc(o.kc_stage)}</title></circle>`);
+ s.innerHTML=g;
+ if(!s._ro){s._ro=new ResizeObserver(()=>scatter());s._ro.observe(s)}}
+$('ssvg').addEventListener('click',e=>{const id=e.target.getAttribute&&e.target.getAttribute('data-e');if(id){if(!D.find(o=>o.id_eye==id).main)$('set').value='all',fillEyes();$('eye').value=id;draw();window.scrollTo({top:0,behavior:'smooth'})}});
+['eye','dia'].forEach(id=>$(id).addEventListener('change',draw));$('pup').addEventListener('input',()=>{drawCornea();drawE()});$('kex').addEventListener('input',drawCornea);$('corr').addEventListener('change',drawE);$('set').addEventListener('change',fillEyes);$('meas').addEventListener('change',scatter);
+$('dict').innerHTML=DICT.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td style="white-space:normal;text-align:left">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+$('units').innerHTML=UNITS.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td style="white-space:normal;text-align:left">${esc(r[1])}</td><td style="white-space:normal">${esc(r[2])}</td></tr>`).join('');
+$('file').addEventListener('change',ev=>{const fl=ev.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const lines=rd.result.split(/\r?\n/).filter(l=>l.trim());const hd=lines[0].split(';').map(s=>s.trim().replace(/"/g,''));
+ const need=['id_pers','id_eye','kc_stage','r0_0','r3_8',...CS7];const miss=need.filter(k=>!hd.includes(k));if(miss.length)throw new Error('Eksik sütun: '+miss.join(', '));
+ const rows=lines.slice(1).map(l=>l.split(';').map((v,i)=>{v=v.trim().replace(/"/g,'');const n=+v.replace(',','.');return['kc_pos','kc_stage'].includes(hd[i])||v===''||isNaN(n)?(v===''?null:v):n}));
+ load({cols:hd,rows});$('fmsg').textContent=`${rows.length} satır yüklendi.`}catch(err){$('fmsg').textContent='Dosya okunamadı: '+err.message}};rd.readAsText(fl)});
+$('reset').addEventListener('click',()=>{load(RAW);$('fmsg').textContent='Özgün veri yüklendi.'});
+load(RAW);
+}
+</script>
+</body>
+</html>
